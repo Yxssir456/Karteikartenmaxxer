@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Lernkarten</title>
+<meta name="claude:search" content="Lernkarten ist eine Karteikarten-App auf Deutsch. Jede Karte hat Vorder- und Rückseite, auf die man mit dem Finger zeichnen (Pinselgröße einstellbar, Lineal für gerade Linien), Text schreiben und Fotos legen und frei verschieben kann. Zum Lernen werden die Karten umgedreht und als gewusst oder nochmal markiert. Ähnlich wie Anki oder Quizlet, im Look von iOS.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lernkarten">
+<style>
+:root{--bg:#f2f2f7;--surface:#fff;--ink:#000;--muted:#8a8a8e;--line:#e5e5ea;--accent:#007aff;--hl:rgba(0,122,255,.12);--red:#ff3b30;--green:#34c759;--field:#e9e9ee;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--surface:#1c1c1e;--ink:#fff;--muted:#8e8e93;--line:#38383a;--accent:#0a84ff;--hl:rgba(10,132,255,.2);--red:#ff453a;--green:#30d158;--field:#2c2c2e}}
+:root[data-theme="dark"]{--bg:#000;--surface:#1c1c1e;--ink:#fff;--muted:#8e8e93;--line:#38383a;--accent:#0a84ff;--hl:rgba(10,132,255,.2);--red:#ff453a;--green:#30d158;--field:#2c2c2e}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;line-height:1.45;-webkit-font-smoothing:antialiased}
+main{max-width:760px;margin:0 auto;padding:12px max(16px,env(safe-area-inset-right,0px)) calc(40px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+h1{font-size:2rem;font-weight:700;letter-spacing:-.03em;margin:8px 0 14px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.panel{background:var(--surface);border-radius:18px;padding:16px;margin-bottom:12px}
+.row2{display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+form{display:flex;gap:8px}
+input[type=text]{flex:1;min-width:0;font:inherit;padding:10px 12px;border:0;border-radius:10px;background:var(--field);color:var(--ink)}
+.btn{font:inherit;font-weight:600;padding:10px 20px;border:0;border-radius:12px;background:var(--accent);color:#fff;cursor:pointer}
+.btn.alt{background:var(--hl);color:var(--accent)}
+.btn.big{flex:1;padding:14px}
+.btn.red{background:rgba(255,59,48,.14);color:var(--red)}
+.ghost{background:none;border:0;color:var(--accent);cursor:pointer;font:inherit;padding:6px 8px}
+.ghost.del{color:var(--red);font-size:.9rem}
+.muted,small.muted{color:var(--muted)}
+.empty{color:var(--muted);text-align:center;padding:24px 0}
+.c{text-align:center}
+.row{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;align-items:center}
+.seg{display:flex;background:var(--field);border-radius:9px;padding:2px}
+.seg button{border:0;background:none;color:var(--ink);font:inherit;font-size:.85rem;padding:6px 12px;border-radius:7px;cursor:pointer}
+.seg button.on{background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.25);font-weight:600}
+.chip{font:inherit;font-size:.85rem;padding:8px 13px;border:0;border-radius:99px;background:var(--surface);color:var(--ink);cursor:pointer;white-space:nowrap;flex:none}
+.chip.on{background:var(--accent);color:#fff}
+.sw{width:30px;height:30px;border-radius:50%;border:3px solid var(--surface);flex:none;cursor:pointer}
+.sw.on{outline:2px solid var(--accent)}
+.wrap{position:relative;width:100%;border-radius:16px;overflow:hidden;box-shadow:0 2px 14px rgba(0,0,0,.18);background:#fffef8}
+.wrap.edit{touch-action:none}
+.stage{position:absolute;left:0;top:0;width:640px;height:400px;transform-origin:0 0;background:#fffef8;overflow:hidden}
+.stage canvas{position:absolute;left:0;top:0;width:640px;height:400px;touch-action:none}
+.el{position:absolute;white-space:pre-wrap;line-height:1.2;font-weight:600;padding:2px;user-select:none;-webkit-user-select:none;cursor:grab;max-width:600px;color:#111}
+.el[contenteditable=true]{user-select:text;-webkit-user-select:text;cursor:text;outline:2px solid var(--accent)}
+.el img{width:100%;display:block;pointer-events:none;border-radius:6px}
+.el.sel{outline:1px solid rgba(0,0,0,.6);outline-offset:3px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-top:14px}
+.tc{background:var(--surface);border-radius:16px;padding:10px;cursor:pointer}
+.tc .wrap{pointer-events:none;box-shadow:0 0 0 1px var(--line)}
+.tcf{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+.ruler{position:absolute;width:480px;height:46px;transform-origin:0 0;border-radius:4px;background:rgba(235,235,240,.7);border:1px solid rgba(0,0,0,.55);cursor:grab;touch-action:none}
+.ruler::before{content:"";position:absolute;left:0;right:0;top:0;height:12px;background:repeating-linear-gradient(90deg,#222 0 1px,transparent 1px 12px)}
+.ruler::after{content:"";position:absolute;left:0;right:0;top:0;height:20px;background:repeating-linear-gradient(90deg,#222 0 2px,transparent 2px 60px)}
+.ruler.dm{pointer-events:none}
+.hr,.hs,.ruler .rot,.ruler .mv{position:absolute;z-index:2;width:calc(34px/var(--k,1));height:calc(34px/var(--k,1));border-radius:50%;background:#1c1c1e;border:calc(1.5px/var(--k,1)) solid rgba(255,255,255,.92);box-shadow:0 calc(2px/var(--k,1)) calc(8px/var(--k,1)) rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:none;pointer-events:auto;box-sizing:border-box}
+.hr svg,.hs svg,.rot svg,.mv svg{width:56%;height:56%;pointer-events:none}
+.hr{left:50%;top:calc(-54px/var(--k,1));margin-left:calc(-17px/var(--k,1))}
+.hr::after{content:"";position:absolute;left:50%;top:100%;width:calc(1.5px/var(--k,1));height:calc(20px/var(--k,1));background:#1c1c1e;transform:translateX(-50%)}
+.hs{right:calc(-17px/var(--k,1));bottom:calc(-17px/var(--k,1))}
+.ruler .rot{right:calc(-26px/var(--k,1));top:calc(23px - 17px/var(--k,1))}
+.ruler .mv{left:calc(-26px/var(--k,1));top:calc(23px - 17px/var(--k,1))}
+.sz{display:flex;align-items:center;gap:8px;background:var(--surface);border-radius:99px;padding:4px 12px;flex:none;font-size:.85rem}
+.sz input{width:140px;accent-color:var(--accent)}
+.dot{display:inline-block;border-radius:50%;flex:none}
+html{-webkit-text-size-adjust:100%}
+button,.chip,.sw,.btn,.tc,.row2{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.stage{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#wrap{max-width:max(280px,calc((100vh - 230px)*1.6));max-width:max(280px,calc((100dvh - 230px)*1.6));margin:0 auto}
+@media (pointer:coarse){.chip{padding:11px 15px}.btn{padding:13px 22px}.ghost{padding:10px}}
+@media (orientation:landscape) and (min-width:700px){
+main{max-width:1280px}
+.ed{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:16px;align-items:start}
+.ed #wrap{max-width:max(300px,calc((100vh - 100px)*1.6));max-width:max(300px,calc((100dvh - 100px)*1.6))}
+.ed #tools .row{flex-wrap:wrap;overflow:visible}
+.ed .side{align-self:center}
+.ed .side .row{flex-direction:column;overflow:visible}
+.cards{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-size:.9rem;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90%;text-align:center}
+#toast.on{opacity:1}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="toast" role="status"></div>
+<script>
+const KEY='lernkarten-v1',W=640,H=400,COLORS=['#111111','#e5322d','#ff9500','#34c759','#007aff','#af52de'];
+const sv=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const IC={rot:sv('<path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v4h-4"/>'),mv:sv('<path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/>'),sc:sv('<path d="M7 17L17 7M17 7h-5M17 7v5M7 17h5M7 17v-5"/>')};
+let D={decks:[]},view={n:'home'},rs=null;
+try{const r=localStorage.getItem(KEY);if(r)D=JSON.parse(r)}catch(e){}
+const $=id=>document.getElementById(id),$app=$('app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3000)}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(D));return true}catch(e){toast('Speicher voll. Lösche Karten oder nimm kleinere Fotos.');return false}}
+function ask(b,fn){if(b.dataset.s)return fn();const o=b.textContent;b.dataset.s=1;b.textContent='Sicher?';setTimeout(()=>{delete b.dataset.s;b.textContent=o},2500)}
+addEventListener('resize',()=>rs&&rs());
+const go=v=>{view=v;render()};
+function render(){rs=null;$app.onclick=null;({home:viewHome,deck:viewDeck,edit:viewEdit,study:viewStudy})[view.n]();scrollTo(0,0)}
+
+function paint(cv,ss){const x=cv.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,cv.width,cv.height);x.setTransform(2,0,0,2,0,0);x.lineCap='round';x.lineJoin='round';
+ ss.forEach(s=>{x.strokeStyle=s.c;x.lineWidth=s.w;x.beginPath();x.moveTo(s.p[0][0],s.p[0][1]);s.p.forEach(q=>x.lineTo(q[0]+.01,q[1]));x.stroke()})}
+function mkEl(el){const d=document.createElement('div');d.className='el';d.dataset.id=el.id;d.style.transform=`rotate(${el.r||0}deg)`;d.style.left=el.x+'px';d.style.top=el.y+'px';
+ if(el.t=='text'){d.textContent=el.tx;d.style.fontSize=el.fs+'px';d.style.color=el.c}
+ else{d.style.width=el.w+'px';d.innerHTML=`<img src="${el.src}" alt="" draggable="false">`}
+ return d}
+function mount(host,sd,edit){host.innerHTML='';host.className='wrap'+(edit?' edit':'');
+ const st=document.createElement('div');st.className='stage';sd.e.forEach(e=>st.appendChild(mkEl(e)));
+ const cv=document.createElement('canvas');cv.width=W*2;cv.height=H*2;st.appendChild(cv);host.appendChild(st);
+ const k=host.clientWidth/W;st.style.transform=`scale(${k})`;st.style.setProperty('--k',k);host.style.height=H*k+'px';paint(cv,sd.s);return st}
+
+function viewHome(){
+ $app.innerHTML=`<h1>Lernkarten</h1><div class="panel"><form id="nf"><input type="text" id="nn" placeholder="Neuer Stapel, z. B. Biologie" required><button class="btn">Anlegen</button></form></div>`+
+ (D.decks.length?D.decks.map(d=>`<div class="panel row2" data-a="open" data-v="${d.id}"><div><b>${esc(d.name)}</b><br><small class="muted">${d.cards.length} ${d.cards.length==1?'Karte':'Karten'}</small></div><span class="muted">›</span></div>`).join(''):'<p class="empty">Noch kein Stapel. Lege oben deinen ersten an.</p>');
+ $('nf').onsubmit=e=>{e.preventDefault();const d={id:uid(),name:$('nn').value.trim(),cards:[]};D.decks.push(d);save();go({n:'deck',d:d.id})};
+ $app.onclick=e=>{const b=e.target.closest('[data-a]');if(b)go({n:'deck',d:b.dataset.v})}}
+
+function viewDeck(){
+ const dk=D.decks.find(x=>x.id==view.d);
+ $app.innerHTML=`<div class="top"><button class="ghost" data-a="back">‹ Stapel</button><button class="ghost del" data-a="deldeck">Stapel löschen</button></div><h1>${esc(dk.name)}</h1>
+ <div class="row" style="overflow:visible"><button class="btn big" data-a="study">Lernen</button><button class="btn alt big" data-a="new">Neue Karte</button></div>
+ ${dk.cards.length?'<div class="cards">'+dk.cards.map((c,i)=>`<div class="tc" data-a="edit" data-v="${c.id}"><div data-t="${c.id}"></div><div class="tcf"><small class="muted">Karte ${i+1}</small><button class="ghost del" data-a="delcard" data-v="${c.id}">Löschen</button></div></div>`).join('')+'</div>':'<p class="empty">Noch keine Karten. Tippe auf „Neue Karte“.</p>'}`;
+ $app.querySelectorAll('[data-t]').forEach(h=>mount(h,dk.cards.find(c=>c.id==h.dataset.t).f,false));
+ rs=()=>$app.querySelectorAll('[data-t]').forEach(h=>mount(h,dk.cards.find(c=>c.id==h.dataset.t).f,false));
+ $app.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;
+  if(a=='back')go({n:'home'});
+  else if(a=='study')dk.cards.length?go({n:'study',d:dk.id}):toast('Lege zuerst eine Karte an.');
+  else if(a=='new'){const c={id:uid(),f:{e:[],s:[]},b:{e:[],s:[]},box:0};dk.cards.push(c);save();go({n:'edit',d:dk.id,c:c.id})}
+  else if(a=='edit')go({n:'edit',d:dk.id,c:v});
+  else if(a=='delcard')ask(b,()=>{dk.cards=dk.cards.filter(c=>c.id!=v);save();render()});
+  else if(a=='deldeck')ask(b,()=>{D.decks=D.decks.filter(x=>x!=dk);save();go({n:'home'})})}}
+
+function viewEdit(){
+ const dk=D.decks.find(x=>x.id==view.d),cd=dk.cards.find(x=>x.id==view.c);
+ let key='f',mode='move',color=COLORS[0],size=5,sel=null,st,cv,R={on:false,x:80,y:250,a:0};
+ const sd=()=>cd[key],se=()=>sd().e.find(x=>x.id==sel);
+ $app.innerHTML=`<div class="top"><button class="ghost" data-a="back">‹ ${esc(dk.name)}</button><div class="seg"><button data-a="side" data-v="f">Vorderseite</button><button data-a="side" data-v="b">Rückseite</button></div></div><div class="ed"><div id="wrap"></div><div id="tools"></div></div>`;
+ $('tools').oninput=e=>{if(e.target.dataset.a=='range'){size=+e.target.value;const d=$('dot');d.style.width=d.style.height=size+'px'}};const inp=document.createElement('input');inp.type='file';inp.accept='image/*';
+ inp.onchange=()=>{const f=inp.files[0];inp.value='';if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{
+  const k=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+  const el={id:uid(),t:'img',x:60,y:50,w:260,r:c.width/c.height,src:c.toDataURL('image/jpeg',.8)};sd().e.push(el);sel=el.id;mode='move';if(save())refresh();else{sd().e.pop();sel=null}};im.src=r.result};r.readAsDataURL(f)};
+ function pos(e){const r=st.getBoundingClientRect(),k=r.width/W;return [(e.clientX-r.left)/k,(e.clientY-r.top)/k]}
+ function tools(){const t=(a,v,l,on)=>`<button class="chip ${on?'on':''}" data-a="${a}" data-v="${v}">${l}</button>`;const s=sel&&se();
+  $('tools').innerHTML=`<div class="row">${t('mode','move','Bewegen',mode=='move')}${t('mode','draw','Zeichnen',mode=='draw')}${t('mode','erase','Radierer',mode=='erase')}${t('text','','＋ Text')}${t('photo','','＋ Foto')}${t('undo','','Strich zurück')}${t('ruler','','Lineal',R.on)}</div>${R.on?`<div class="row">${t('rot','0','Waagerecht')}</div>`:''}
+  <div class="row">${COLORS.map(c=>`<button class="sw ${c==color?'on':''}" data-a="color" data-v="${c}" style="background:${c}" aria-label="Farbe ${c}"></button>`).join('')}<label class="sz">Pinsel<input type="range" min="1" max="30" value="${size}" data-a="range" aria-label="Pinselgröße"><span style="width:32px;display:flex;justify-content:center"><span class="dot" id="dot" style="width:${size}px;height:${size}px;background:${color}"></span></span></label></div>
+  ${s?`<div class="row">${s.t=='text'?t('edit','','Text ändern'):''}${t('front','','Nach vorn')}<button class="chip" style="color:var(--red)" data-a="del">Löschen</button></div>`:''}`;
+  document.querySelectorAll('[data-a=side]').forEach(b=>b.classList.toggle('on',b.dataset.v==key))}
+ function decorate(d){d.querySelectorAll('.hr,.hs').forEach(n=>n.remove());if(mode=='move')d.insertAdjacentHTML('beforeend','<div class="hr" aria-label="Drehen">'+IC.rot+'</div><div class="hs" aria-label="Größe ändern">'+IC.sc+'</div>')}
+ function refresh(){st=mount($('wrap'),sd(),true);cv=st.querySelector('canvas');cv.style.pointerEvents=mode=='move'?'none':'auto';if(R.on){const r=document.createElement('div');r.className='ruler'+(mode=='move'?'':' dm');r.style.left=R.x+'px';r.style.top=R.y+'px';r.style.transform=`rotate(${R.a}deg)`;r.innerHTML='<div class="mv" aria-label="Lineal verschieben">'+IC.mv+'</div><div class="rot" aria-label="Lineal drehen">'+IC.rot+'</div>';st.appendChild(r)}
+  if(sel){const d=st.querySelector(`[data-id="${sel}"]`);d?(d.classList.add('sel'),decorate(d)):sel=null}
+  st.onpointerdown=e=>{if(e.target.isContentEditable)return;const eh=e.target.closest('.hr,.hs');if(eh){const d=eh.parentNode,el=sd().e.find(x=>x.id==d.dataset.id),rot=eh.classList.contains('hr'),cx=el.x+d.offsetWidth/2,cy=el.y+d.offsetHeight/2,[px,py]=pos(e),d0=Math.hypot(px-cx,py-cy)||1,w0=el.w,f0=el.fs;st.setPointerCapture(e.pointerId);st.onpointermove=ev=>{const [x,y]=pos(ev);if(rot){let a=Math.atan2(y-cy,x-cx)*180/Math.PI+90;a=((a+180)%360+360)%360-180;const q=Math.round(a/45)*45;if(Math.abs(a-q)<3)a=q;el.r=Math.round(a*10)/10;d.style.transform=`rotate(${el.r}deg)`}else{const k=Math.hypot(x-cx,y-cy)/d0;if(el.t=='text'){el.fs=Math.round(Math.max(12,Math.min(160,f0*k)));d.style.fontSize=el.fs+'px'}else{el.w=Math.round(Math.max(40,Math.min(900,w0*k)));d.style.width=el.w+'px'}el.x=Math.round(cx-d.offsetWidth/2);el.y=Math.round(cy-d.offsetHeight/2);d.style.left=el.x+'px';d.style.top=el.y+'px'}};st.onpointerup=st.onpointercancel=()=>{st.onpointermove=null;save()};return}const hd=e.target.closest('.rot');if(hd){const rr=hd.parentNode;st.setPointerCapture(e.pointerId);st.onpointermove=ev=>{const [x,y]=pos(ev);let a=Math.atan2(y-R.y,x-R.x)*180/Math.PI;const q=Math.round(a/45)*45;if(Math.abs(a-q)<2)a=q;R.a=Math.round(a*10)/10;rr.style.transform=`rotate(${R.a}deg)`};st.onpointerup=st.onpointercancel=()=>{st.onpointermove=null};return}const rl=e.target.closest('.mv')?e.target.closest('.ruler'):mode=='move'?e.target.closest('.ruler'):null;if(!rl&&mode!='move')return;if(rl){const [px,py]=pos(e),ox=R.x-px,oy=R.y-py;st.setPointerCapture(e.pointerId);st.onpointermove=ev=>{const [x,y]=pos(ev);R.x=Math.round(x+ox);R.y=Math.round(y+oy);rl.style.left=R.x+'px';rl.style.top=R.y+'px'};st.onpointerup=st.onpointercancel=()=>{st.onpointermove=null};return}const d=e.target.closest('.el');
+   if(!d){if(sel){sel=null;refresh()}return}
+   const el=sd().e.find(x=>x.id==d.dataset.id);
+   if(sel!=el.id){sel=el.id;st.querySelectorAll('.sel').forEach(n=>{n.classList.remove('sel');n.querySelectorAll('.hr,.hs').forEach(h=>h.remove())});d.classList.add('sel');decorate(d);tools()}
+   const [px,py]=pos(e),ox=el.x-px,oy=el.y-py;st.setPointerCapture(e.pointerId);
+   st.onpointermove=ev=>{const [x,y]=pos(ev);el.x=Math.round(x+ox);el.y=Math.round(y+oy);d.style.left=el.x+'px';d.style.top=el.y+'px'};
+   st.onpointerup=st.onpointercancel=()=>{st.onpointermove=null;save()}};
+  cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);const s=sd();let cur=null;const [x,y]=pos(e);
+   const erase=(x,y)=>{s.s=s.s.filter(a=>!a.p.some(q=>Math.hypot(q[0]-x,q[1]-y)<12+size))};
+   let snap=null;if(mode=='draw'&&R.on){const ar=R.a*Math.PI/180,ux=Math.cos(ar),uy=Math.sin(ar),dx=x-R.x,dy=y-R.y,t=dx*ux+dy*uy,d=-dx*uy+dy*ux;if(Math.abs(d)<30&&t>-20&&t<500)snap=p=>{const tt=Math.max(0,Math.min(480,(p[0]-R.x)*ux+(p[1]-R.y)*uy));return [R.x+ux*tt,R.y+uy*tt]}}
+   if(mode=='draw'){const a=snap?snap([x,y]):[x,y];cur={c:color,w:size,p:snap?[a,a]:[a]};s.s.push(cur)}else erase(x,y);paint(cv,s.s);
+   cv.onpointermove=ev=>{const q=pos(ev);if(!cur)erase(q[0],q[1]);else if(snap)cur.p[1]=snap(q);else cur.p.push(q);paint(cv,s.s)};
+   cv.onpointerup=cv.onpointercancel=()=>{cv.onpointermove=null;save()}};
+  tools()}
+ function startEdit(){const d=st.querySelector(`[data-id="${sel}"]`),el=se();if(!d||!el||el.t!='text')return;
+  d.querySelectorAll('.hr,.hs').forEach(h=>h.remove());d.contentEditable='true';d.focus();getSelection().selectAllChildren(d);d.onblur=()=>{el.tx=d.innerText.trim()||'Text';save();refresh()}}
+ rs=refresh;
+ $app.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;
+  if(a=='back')return go({n:'deck',d:dk.id});
+  if(a=='range')return;
+  if(a=='side'){key=v;sel=null}
+  else if(a=='ruler'){R.on=!R.on;if(R.on)toast('Ziehe am blauen Griff links zum Verschieben und rechts zum Drehen. Striche nahe der Kante werden gerade.')}
+  else if(a=='rot')R.a=v=='0'?0:R.a+Number(v);
+  else if(a=='mode')mode=v;
+  else if(a=='color'){color=v;const s=sel&&se();if(s&&s.t=='text'){s.c=v;save()}}
+  else if(a=='size')size=+v;
+  else if(a=='text'){const el={id:uid(),t:'text',x:60,y:60,tx:'Text',fs:36,c:color};sd().e.push(el);sel=el.id;mode='move';refresh();return startEdit()}
+  else if(a=='photo')return inp.click();
+  else if(a=='undo'){sd().s.pop();save()}
+  else if(a=='edit')return startEdit();
+  else if(a=='grow'){const s=se(),up=v=='1';if(s.t=='text')s.fs=Math.max(12,Math.min(120,s.fs+(up?4:-4)));else s.w=Math.max(40,Math.min(640,Math.round(s.w*(up?1.15:1/1.15))));save()}
+  else if(a=='front'){const s=se();sd().e=sd().e.filter(x=>x!=s);sd().e.push(s);save()}
+  else if(a=='del'){sd().e=sd().e.filter(x=>x.id!=sel);sel=null;save()}
+  refresh()};
+ refresh()}
+
+function viewStudy(){
+ const dk=D.decks.find(x=>x.id==view.d);
+ let q=[...dk.cards].sort((a,b)=>a.box-b.box||Math.random()-.5),total=q.length,done=0,side='f',busy=false;
+ function draw(){
+  if(!q.length){$app.innerHTML=`<div class="top"><button class="ghost" data-a="back">‹ ${esc(dk.name)}</button></div><h1 class="c">Geschafft!</h1><p class="empty">Du hast alle ${total} Karten gewusst.</p><div class="row" style="overflow:visible"><button class="btn big" data-a="again">Nochmal lernen</button></div>`;return}
+  const c=q[0];
+  $app.innerHTML=`<div class="top"><button class="ghost" data-a="back">‹ Beenden</button><span class="muted">${done} von ${total} gewusst</span></div><div class="ed"><div id="wrap"></div><div class="side"><p class="muted c">${side=='f'?'Tippe auf die Karte zum Umdrehen':'Wusstest du es?'}</p>${side=='b'?'<div class="row" style="overflow:visible"><button class="btn big red" data-a="no">Nochmal</button><button class="btn big" data-a="yes">Gewusst</button></div>':''}</div></div>`;
+  mount($('wrap'),c[side],false);$('wrap').style.cursor='pointer';
+  $('wrap').onclick=()=>{if(busy)return;busy=true;const w=$('wrap');w.style.transition='transform .18s';w.style.transform='rotateY(90deg)';
+   setTimeout(()=>{side=side=='f'?'b':'f';draw();const w2=$('wrap');w2.style.transform='rotateY(90deg)';w2.offsetWidth;w2.style.transition='transform .18s';w2.style.transform='rotateY(0)';busy=false},180)}}
+ rs=draw;
+ $app.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+  if(a=='back')return go({n:'deck',d:dk.id});
+  if(a=='again')return go({n:'study',d:dk.id});
+  const c=q.shift();side='f';
+  if(a=='yes'){c.box=Math.min(c.box+1,4);done++}else{c.box=0;q.push(c)}
+  save();draw()};
+ draw()}
+render();
+</script>
+</body>
+</html>
